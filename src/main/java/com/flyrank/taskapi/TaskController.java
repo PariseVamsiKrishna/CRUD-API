@@ -1,5 +1,9 @@
 package com.flyrank.taskapi;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +36,7 @@ public class TaskController {
     ));
     private int nextId = 4;
 
+    @Operation(summary = "Describe the API")
     @GetMapping("/")
     public Map<String, Object> root() {
         return Map.of(
@@ -41,11 +46,13 @@ public class TaskController {
         );
     }
 
+    @Operation(summary = "Check server health")
     @GetMapping("/health")
     public Map<String, String> health() {
         return Map.of("status", "ok");
     }
 
+    @Operation(summary = "List all tasks")
     @GetMapping("/tasks")
     public List<Task> listTasks() {
         synchronized (tasks) {
@@ -53,6 +60,9 @@ public class TaskController {
         }
     }
 
+    @Operation(summary = "Get a single task by ID")
+    @ApiResponse(responseCode = "200", description = "Task found", content = @Content(schema = @Schema(implementation = Task.class)))
+    @ApiResponse(responseCode = "404", description = "Task not found")
     @GetMapping("/tasks/{id}")
     public ResponseEntity<?> getTask(@PathVariable int id) {
         synchronized (tasks) {
@@ -64,6 +74,9 @@ public class TaskController {
         }
     }
 
+    @Operation(summary = "Create a new task")
+    @ApiResponse(responseCode = "201", description = "Task created", content = @Content(schema = @Schema(implementation = Task.class)))
+    @ApiResponse(responseCode = "400", description = "Invalid request body")
     @PostMapping("/tasks")
     public ResponseEntity<?> createTask(@RequestBody(required = false) CreateTaskRequest request) {
         if (request == null || request.title() == null || request.title().isBlank()) {
@@ -76,6 +89,10 @@ public class TaskController {
         }
     }
 
+    @Operation(summary = "Update a task's title and/or done status")
+    @ApiResponse(responseCode = "200", description = "Task updated", content = @Content(schema = @Schema(implementation = Task.class)))
+    @ApiResponse(responseCode = "400", description = "Invalid request body")
+    @ApiResponse(responseCode = "404", description = "Task not found")
     @PutMapping("/tasks/{id}")
     public ResponseEntity<?> updateTask(
             @PathVariable int id,
@@ -101,6 +118,9 @@ public class TaskController {
         }
     }
 
+    @Operation(summary = "Delete a task by ID")
+    @ApiResponse(responseCode = "204", description = "Task deleted")
+    @ApiResponse(responseCode = "404", description = "Task not found")
     @DeleteMapping("/tasks/{id}")
     public ResponseEntity<?> deleteTask(@PathVariable int id) {
         synchronized (tasks) {
